@@ -19,8 +19,7 @@ describe('API de Clientes', () => {
   // ───────────────────────── POST ─────────────────────────
   describe('POST /api/clientes', () => {
     it('debe crear un cliente correctamente', async () => {
-      const res = await request(app)
-        .post('/api/clientes')
+      const res = await request(app).post('/api/clientes')
         .send({
           nombre: 'Juan',
           apellido: 'Pérez',
@@ -30,7 +29,7 @@ describe('API de Clientes', () => {
           direccion: 'Quito'
         });
       expect(res.status).toBe(201);
-      expect(res.body.success).toBe(true);
+      expect(res.body.success).toBe(true); //si hubo una respuesta exitosa
       expect(res.body.data).toHaveProperty('id_cliente');
       expect(res.body.data.nombre).toBe('Juan');
       expect(res.body.data.apellido).toBe('Pérez');
