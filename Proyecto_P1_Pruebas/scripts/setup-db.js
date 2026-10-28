@@ -52,7 +52,7 @@ async function main() {
   try {
     await adminClient.connect();
     const res = await adminClient.query(
-      "SELECT 1 FROM pg_database WHERE datname = $1", [DB_NAME]
+      'SELECT 1 FROM pg_database WHERE datname = $1', [DB_NAME]
     );
     if (res.rowCount === 0) {
       console.log('[INFO] Creando base de datos...');
