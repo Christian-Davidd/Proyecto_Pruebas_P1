@@ -41,6 +41,7 @@ describe('API de Facturas', () => {
     );
     clienteInactivoId = clienteInactivoRes.rows[0].id_cliente;
 
+
     // Create test metodo_pago (active)
     const metodoRes = await pool.query(
       `INSERT INTO metodo_pago (nombre, descripcion, estado)
@@ -48,6 +49,7 @@ describe('API de Facturas', () => {
        RETURNING id_metodo_pago`
     );
     metodoId = metodoRes.rows[0].id_metodo_pago;
+
 
     // Create inactive metodo_pago
     const metodoInactivoRes = await pool.query(
