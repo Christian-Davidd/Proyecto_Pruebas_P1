@@ -1,3 +1,12 @@
+const validarId = require('./id.validator');
+
+const validarPrecio = (precio, errores) => {
+  const precioNum = Number(precio);
+  if (Number.isNaN(precioNum) || precioNum <= 0) {
+    errores.push('El precio debe ser un número mayor que cero');
+  }
+};
+
 const validarCrearPlato = (req, res, next) => {
   const { nombre, descripcion, precio, categoria } = req.body;
   const errores = [];
@@ -17,10 +26,7 @@ const validarCrearPlato = (req, res, next) => {
   if (precio === undefined || precio === null) {
     errores.push('El precio es obligatorio');
   } else {
-    const precioNum = Number(precio);
-    if (isNaN(precioNum) || precioNum <= 0) {
-      errores.push('El precio debe ser un número mayor que cero');
-    }
+    validarPrecio(precio, errores);
   }
 
   if (!categoria || typeof categoria !== 'string' || !categoria.trim()) {
@@ -55,10 +61,7 @@ const validarActualizarPlato = (req, res, next) => {
   }
 
   if (precio !== undefined) {
-    const precioNum = Number(precio);
-    if (isNaN(precioNum) || precioNum <= 0) {
-      errores.push('El precio debe ser un número mayor que cero');
-    }
+    validarPrecio(precio, errores);
   }
 
   if (categoria !== undefined) {
@@ -77,15 +80,6 @@ const validarActualizarPlato = (req, res, next) => {
     return res.status(400).json({ success: false, error: errores.join('. ') });
   }
 
-  next();
-};
-
-const validarId = (req, res, next) => {
-  const id = parseInt(req.params.id);
-  if (isNaN(id) || id <= 0) {
-    return res.status(400).json({ success: false, error: 'El ID debe ser un número entero positivo' });
-  }
-  req.params.id = id;
   next();
 };
 

@@ -7,6 +7,7 @@ const manejarError = require('./middlewares/error.middleware');
 const rutaNoEncontrada = require('./middlewares/notFound.middleware');
 
 const app = express();
+app.disable('x-powered-by');
 
 app.use(express.json());
 

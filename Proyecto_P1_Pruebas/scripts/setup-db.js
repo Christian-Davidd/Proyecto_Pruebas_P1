@@ -17,7 +17,7 @@ if (fs.existsSync(envPath)) {
 
 const DB_CONFIG = {
   host: process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT || '5432', 10),
+  port: Number.parseInt(process.env.DB_PORT || '5432', 10),
   user: process.env.DB_USER || 'postgres',
   password: process.env.DB_PASSWORD || '',
 };
@@ -97,4 +97,7 @@ async function main() {
   }
 }
 
-main();
+main().catch((error) => {
+  console.error('[ERROR]', error.message);
+  process.exit(1);
+});

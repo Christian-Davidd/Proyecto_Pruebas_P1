@@ -1,11 +1,12 @@
+const { randomInt } = require('node:crypto');
 const { pool } = require('../config/database');
 
-const tasaIva = parseFloat(process.env.IVA_RATE) || 0.15;
+const tasaIva = Number.parseFloat(process.env.IVA_RATE) || 0.15;
 
 // Generar número de factura
 const generarNumeroFactura = () => {
   const marca = Date.now().toString();
-  const aleatorio = Math.random().toString(36).substring(2, 8).toUpperCase();
+  const aleatorio = randomInt(0, 36 ** 6).toString(36).padStart(6, '0').toUpperCase();
   return `FAC-${marca}-${aleatorio}`;
 };
 
@@ -132,8 +133,8 @@ const crearFactura = async (req, res) => {
       }
 
       const plato = platoResultado.rows[0];
-      const precioUnitario = parseFloat(plato.precio);
-      const cantidad = parseInt(item.cantidad);
+      const precioUnitario = Number.parseFloat(plato.precio);
+      const cantidad = Number.parseInt(item.cantidad);
 
       detallesFactura.push({
         id_plato: plato.id_plato,
@@ -196,9 +197,9 @@ const actualizarFactura = async (req, res) => {
     let nuevoIdCliente = facturaActual.id_cliente;
     let nuevoIdMetodoPago = facturaActual.id_metodo_pago;
     let nuevosDetalles = facturaActual.detalles;
-    let nuevoSubtotal = parseFloat(facturaActual.subtotal);
-    let nuevoIva = parseFloat(facturaActual.iva);
-    let nuevoTotal = parseFloat(facturaActual.total);
+    let nuevoSubtotal = Number.parseFloat(facturaActual.subtotal);
+    let nuevoIva = Number.parseFloat(facturaActual.iva);
+    let nuevoTotal = Number.parseFloat(facturaActual.total);
 
     // Verificar nuevo cliente
     if (id_cliente) {
@@ -242,8 +243,8 @@ const actualizarFactura = async (req, res) => {
         }
 
         const plato = platoResultado.rows[0];
-        const precioUnitario = parseFloat(plato.precio);
-        const cantidad = parseInt(item.cantidad);
+        const precioUnitario = Number.parseFloat(plato.precio);
+        const cantidad = Number.parseInt(item.cantidad);
 
         detallesFactura.push({
           id_plato: plato.id_plato,

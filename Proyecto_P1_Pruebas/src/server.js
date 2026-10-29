@@ -15,4 +15,7 @@ const iniciar = async () => {
   });
 };
 
-iniciar();
+iniciar().catch((error) => {
+  console.error('Error al iniciar el servidor:', error.message);
+  process.exit(1);
+});

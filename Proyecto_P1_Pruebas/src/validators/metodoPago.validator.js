@@ -1,3 +1,5 @@
+const validarId = require('./id.validator');
+
 const validarCrearMetodoPago = (req, res, next) => {
   const { nombre, descripcion } = req.body;
   const errores = [];
@@ -51,15 +53,6 @@ const validarActualizarMetodoPago = (req, res, next) => {
     return res.status(400).json({ success: false, error: errores.join('. ') });
   }
 
-  next();
-};
-
-const validarId = (req, res, next) => {
-  const id = parseInt(req.params.id);
-  if (isNaN(id) || id <= 0) {
-    return res.status(400).json({ success: false, error: 'El ID debe ser un número entero positivo' });
-  }
-  req.params.id = id;
   next();
 };
 

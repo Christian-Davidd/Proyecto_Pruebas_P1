@@ -1,3 +1,26 @@
+const validarId = require('./id.validator');
+
+const esCorreoValido = (correo) => {
+  const partes = correo.split('@');
+  if (partes.length !== 2 || /\s/.test(correo)) {
+    return false;
+  }
+  const [usuario, dominio] = partes;
+  return usuario.length > 0 && dominio.slice(1, -1).includes('.');
+};
+
+const validarCorreo = (correo, errores) => {
+  if (correo !== undefined && correo !== null && correo !== '') {
+    if (typeof correo !== 'string') {
+      errores.push('El correo debe ser texto');
+    } else if (correo.trim().length > 120) {
+      errores.push('El correo no debe superar 120 caracteres');
+    } else if (!esCorreoValido(correo.trim())) {
+      errores.push('El formato del correo no es válido');
+    }
+  }
+};
+
 const validarCrearCliente = (req, res, next) => {
   const { nombre, apellido, cedula, telefono, correo, direccion } = req.body;
   const errores = [];
@@ -26,15 +49,7 @@ const validarCrearCliente = (req, res, next) => {
     }
   }
 
-  if (correo !== undefined && correo !== null && correo !== '') {
-    if (typeof correo !== 'string') {
-      errores.push('El correo debe ser texto');
-    } else if (correo.trim().length > 120) {
-      errores.push('El correo no debe superar 120 caracteres');
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) {
-      errores.push('El formato del correo no es válido');
-    }
-  }
+  validarCorreo(correo, errores);
 
   if (direccion !== undefined && direccion !== null && direccion !== '') {
     if (typeof direccion !== 'string' || direccion.trim().length > 200) {
@@ -81,15 +96,7 @@ const validarActualizarCliente = (req, res, next) => {
     }
   }
 
-  if (correo !== undefined && correo !== null && correo !== '') {
-    if (typeof correo !== 'string') {
-      errores.push('El correo debe ser texto');
-    } else if (correo.trim().length > 120) {
-      errores.push('El correo no debe superar 120 caracteres');
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) {
-      errores.push('El formato del correo no es válido');
-    }
-  }
+  validarCorreo(correo, errores);
 
   if (direccion !== undefined && direccion !== null && direccion !== '') {
     if (typeof direccion !== 'string' || direccion.trim().length > 200) {
@@ -101,15 +108,6 @@ const validarActualizarCliente = (req, res, next) => {
     return res.status(400).json({ success: false, error: errores.join('. ') });
   }
 
-  next();
-};
-
-const validarId = (req, res, next) => {
-  const id = parseInt(req.params.id);
-  if (isNaN(id) || id <= 0) {
-    return res.status(400).json({ success: false, error: 'El ID debe ser un número entero positivo' });
-  }
-  req.params.id = id;
   next();
 };
 
