@@ -105,29 +105,70 @@ function Marca() {
 
 function Login({ entrar }) {
   const [error, setError] = useState('');
+  const [faltan, setFaltan] = useState({});
+  const [enviando, setEnviando] = useState(false);
+
   async function enviar(evento) {
     evento.preventDefault();
+    const formulario = evento.currentTarget;
+    const { usuario, clave } = Object.fromEntries(new FormData(formulario));
+    const camposVacios = { usuario: !usuario.trim(), clave: !clave.trim() };
+    setFaltan(camposVacios);
+    setError('');
+    if (camposVacios.usuario || camposVacios.clave) {
+      formulario.elements.namedItem(camposVacios.usuario ? 'usuario' : 'clave').focus();
+      return;
+    }
+    setEnviando(true);
     try {
-      entrar(await pedir('/sesion', 'POST', Object.fromEntries(new FormData(evento.target))));
+      entrar(await pedir('/sesion', 'POST', { usuario, clave }));
     } catch (e) {
       setError(e.message);
+      setEnviando(false);
     }
   }
+
+  function limpiarError(evento) {
+    setFaltan({ ...faltan, [evento.target.name]: false });
+    setError('');
+  }
+
   return (
-    <form className="login tarjeta" onSubmit={enviar}>
-      <Marca />
-      <h1>Iniciar sesión</h1>
-      <label>
-        Usuario
-        <input name="usuario" autoComplete="username" required />
-      </label>
-      <label>
-        Contraseña
-        <input name="clave" type="password" autoComplete="current-password" required />
-      </label>
-      {error && <p role="alert">{error}</p>}
-      <button className="principal">Entrar</button>
-    </form>
+    <main className="acceso">
+      <form className="login tarjeta" aria-labelledby="titulo-login" noValidate onSubmit={enviar}>
+        <Marca />
+        <h1 id="titulo-login">Iniciar sesión</h1>
+        <label>
+          Usuario
+          <input
+            name="usuario"
+            autoComplete="username"
+            required
+            aria-invalid={faltan.usuario || undefined}
+            aria-describedby={faltan.usuario ? 'error-usuario' : undefined}
+            onChange={limpiarError}
+          />
+          {faltan.usuario && <span id="error-usuario" role="alert">Ingresa el usuario.</span>}
+        </label>
+        <label>
+          Contraseña
+          <input
+            name="clave"
+            type="password"
+            autoComplete="current-password"
+            required
+            aria-invalid={faltan.clave || undefined}
+            aria-describedby={faltan.clave ? 'error-clave' : undefined}
+            onChange={limpiarError}
+          />
+          {faltan.clave && <span id="error-clave" role="alert">Ingresa la contraseña.</span>}
+        </label>
+        {error && <p className="login-error" role="alert">{error}</p>}
+        <button className="principal" disabled={enviando}>
+          {enviando ? 'Ingresando…' : 'Entrar'}
+        </button>
+      </form>
+    </main>
   );
 }
 
@@ -506,7 +547,7 @@ function App() {
         No se pudo conectar. <button onClick={() => location.reload()}>Reintentar</button>
       </p>
     );
-  if (sesion.requiereLogin && !sesion.usuario)
+  if (!sesion.usuario)
     return <Login entrar={(usuario) => setSesion({ ...sesion, usuario })} />;
   return (
     <>
@@ -525,17 +566,7 @@ function App() {
               </button>
             ))}
           </nav>
-          {sesion.usuario ? (
-            <button
-              onClick={async () => {
-                await pedir('/sesion', 'DELETE');
-                location.reload();
-              }}
-            >
-              <LogOut />
-              Salir
-            </button>
-          ) : (
+          <div className="acciones">
             <time>
               <CalendarDays />
               {new Date().toLocaleDateString('es-EC', {
@@ -544,7 +575,17 @@ function App() {
                 year: 'numeric',
               })}
             </time>
-          )}
+            <button
+              className="salir"
+              onClick={async () => {
+                await pedir('/sesion', 'DELETE');
+                location.reload();
+              }}
+            >
+              <LogOut />
+              Salir
+            </button>
+          </div>
         </div>
       </header>
       <Listado config={config} key={config.ruta} iva={sesion.iva} />

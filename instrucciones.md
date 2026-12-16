@@ -15,6 +15,15 @@ Cuando aparezca el mensaje `Restaurante en http://localhost:3000`, abre [el pane
 
 También puedes iniciar el programa con `npm start`. Si editas los componentes de React o el archivo `.env`, reinicia el servidor y recarga la página.
 
+## Inicio de sesión
+
+Al abrir el restaurante por primera vez, usa estas credenciales de demostración.
+
+- **Usuario** `admin`
+- **Contraseña** `prueba123`
+
+Pulsa **Entrar** para abrir el panel de Clientes. Usa **Salir** en la barra superior para cerrar la sesión. Las credenciales están definidas en el código del servidor y la sesión se guarda en memoria.
+
 ## Si Git Bash no encuentra Node.js
 
 Si al ejecutar `node server.js` aparece `bash: node: command not found`, comprueba si Git Bash encuentra el comando y si Node.js está instalado en la ubicación habitual de Windows.
@@ -59,13 +68,9 @@ DB_USER=postgres
 DB_PASSWORD=tu_contraseña
 PORT=3000
 IVA_RATE=0.15
-ADMIN_USER=admin
-ADMIN_PASSWORD=
 ```
 
 Reemplaza `tu_contraseña` por la contraseña del usuario de PostgreSQL. El puerto `DB_PORT` corresponde a la base de datos y `PORT` al panel y la API.
-
-Para activar el inicio de sesión, define una contraseña en `ADMIN_PASSWORD`. Usa `ADMIN_USER` y esa contraseña para entrar al panel. Si dejas `ADMIN_PASSWORD` vacío, el panel y la API permiten el acceso directo.
 
 ### 3. Prepara la base de datos
 

@@ -351,12 +351,39 @@ footer {
 footer {
   justify-content: flex-end;
 }
-.login {
-  max-width: 390px;
-  margin: 12vh auto;
+.acceso {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px 0;
+}
+.login.tarjeta {
+  width: min(420px, 100%);
+  margin: 0;
+  border: 1px solid var(--linea);
+  padding: clamp(22px, 6vw, 34px);
 }
 .login h1 {
-  font-size: 23px;
+  font-size: 26px;
+}
+.login .principal {
+  margin-top: 5px;
+}
+.login [aria-invalid='true'] {
+  border-color: var(--acento);
+}
+.login label [role='alert'] {
+  font-weight: 400;
+}
+.login-error {
+  font-size: 14px;
+  background: #fcece5;
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+header .acciones .salir {
+  width: auto;
+  height: auto;
 }
 [role='alert'] {
   color: #b72f17;
