@@ -10,8 +10,9 @@ const iniciar = async () => {
     console.error('No se pudo conectar a PostgreSQL. Servidor no iniciado.');
     process.exit(1);
   }
-  app.listen(PORT, () => {
-    console.log(`Servidor ejecutándose en puerto ${PORT}`);
+  const panel = await require('./panel')(app);
+  panel.listen(PORT, () => {
+    console.log(`Restaurante en http://localhost:${PORT}`);
   });
 };
 

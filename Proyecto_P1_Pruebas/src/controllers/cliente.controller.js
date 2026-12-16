@@ -52,7 +52,7 @@ const crearCliente = async (req, res) => {
 
     const resultado = await pool.query(
       'INSERT INTO cliente (cedula, nombre, apellido, telefono, correo, direccion) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
-      [cedula, nombre, apellido, telefono, correo, direccion]
+      [cedula, nombre, apellido, telefono, correo || null, direccion]
     );
     return res.status(201).json({ success: true, data: resultado.rows[0] });
   } catch (error) {
@@ -98,7 +98,7 @@ const actualizarCliente = async (req, res) => {
     }
 
     const resultado = await pool.query(
-      'UPDATE cliente SET cedula = COALESCE($1, cedula), nombre = COALESCE($2, nombre), apellido = COALESCE($3, apellido), telefono = COALESCE($4, telefono), correo = COALESCE($5, correo), direccion = COALESCE($6, direccion) WHERE id_cliente = $7 RETURNING *',
+      "UPDATE cliente SET cedula = COALESCE($1, cedula), nombre = COALESCE($2, nombre), apellido = COALESCE($3, apellido), telefono = COALESCE($4, telefono), correo = NULLIF(COALESCE($5, correo), ''), direccion = COALESCE($6, direccion) WHERE id_cliente = $7 RETURNING *",
       [cedula, nombre, apellido, telefono, correo, direccion, id]
     );
     return res.status(200).json({ success: true, data: resultado.rows[0] });

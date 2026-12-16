@@ -196,7 +196,7 @@ const actualizarFactura = async (req, res) => {
 
     let nuevoIdCliente = facturaActual.id_cliente;
     let nuevoIdMetodoPago = facturaActual.id_metodo_pago;
-    let nuevosDetalles = facturaActual.detalles;
+    let nuevosDetalles = JSON.stringify(facturaActual.detalles);
     let nuevoSubtotal = Number.parseFloat(facturaActual.subtotal);
     let nuevoIva = Number.parseFloat(facturaActual.iva);
     let nuevoTotal = Number.parseFloat(facturaActual.total);
