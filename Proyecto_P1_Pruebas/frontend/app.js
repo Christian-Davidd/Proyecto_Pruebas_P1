@@ -18,7 +18,7 @@ import {
   Eye,
   CalendarDays,
 } from 'lucide-react';
-import Factura from './factura';
+import Factura from './factura.js';
 
 const secciones = [
   {

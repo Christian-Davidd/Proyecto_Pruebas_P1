@@ -13,7 +13,8 @@ async function crearPanel(api) {
   panel.disable('x-powered-by');
   const carpeta = path.join(__dirname, '../frontend');
   const bundle = await esbuild.build({
-    entryPoints: [path.join(carpeta, 'app.jsx')],
+    entryPoints: [path.join(carpeta, 'app.js')],
+    loader: { '.js': 'jsx' },
     bundle: true,
     minify: true,
     write: false,
