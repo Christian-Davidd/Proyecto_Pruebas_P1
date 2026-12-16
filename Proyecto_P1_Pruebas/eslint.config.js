@@ -3,7 +3,7 @@ const js = require('@eslint/js');
 module.exports = [
   // 1. Archivos que ESLint no debe analizar
   {
-    ignores: ['node_modules/**', 'coverage/**', 'frontend/**']
+    ignores: ['node_modules/**', 'coverage/**', 'frontend/**', 'playwright-report/**', 'test-results/**']
   },
 
   // 2. Configuración y reglas principales del proyecto
