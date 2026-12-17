@@ -5,6 +5,7 @@ const { promisify } = require('node:util');
 const path = require('node:path');
 const esbuild = require('esbuild');
 const { pool } = require('./config/database');
+const { cabecerasSeguridad, limitarIntentos } = require('./middlewares/seguridad.middleware');
 
 const COOKIE_SESION = 'sazon.sid';
 const derivarHash = promisify(scrypt);
@@ -14,6 +15,7 @@ const SAL_SIN_USUARIO = randomBytes(16);
 async function crearPanel(api) {
   const panel = express();
   panel.disable('x-powered-by');
+  panel.use(cabecerasSeguridad);
   const carpeta = path.join(__dirname, '../frontend');
   const bundle = await esbuild.build({
     entryPoints: [path.join(carpeta, 'app.js')],
@@ -22,6 +24,8 @@ async function crearPanel(api) {
     minify: true,
     write: false,
     jsx: 'automatic',
+    legalComments: 'none',
+    lineLimit: 100,
   });
   panel.get('/app.js', (req, res) => res.type('js').send(bundle.outputFiles[0].text));
   panel.get('/', (req, res, next) => {
@@ -36,10 +40,15 @@ async function crearPanel(api) {
       secret: randomBytes(32).toString('hex'),
       resave: false,
       saveUninitialized: false,
-      cookie: { httpOnly: true, sameSite: 'strict', maxAge: 8 * 3600000 },
+      cookie: {
+        httpOnly: true,
+        sameSite: 'strict',
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: 8 * 3600000,
+      },
     }),
   );
-  panel.post('/sesion', express.json(), async (req, res, next) => {
+  panel.post('/sesion', limitarIntentos(), express.json(), async (req, res, next) => {
     const { usuario, clave } = req.body || {};
     if (typeof usuario !== 'string' || !usuario.trim() || typeof clave !== 'string' || !clave.trim()) {
       return res.status(400).json({ error: 'Completa el usuario y la contraseña.' });
