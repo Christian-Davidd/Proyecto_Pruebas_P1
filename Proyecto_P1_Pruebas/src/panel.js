@@ -1,12 +1,15 @@
 const express = require('express');
 const session = require('express-session');
-const { randomBytes } = require('node:crypto');
+const { randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
+const { promisify } = require('node:util');
 const path = require('node:path');
 const esbuild = require('esbuild');
+const { pool } = require('./config/database');
 
-const USUARIO = 'admin';
-const CLAVE = 'prueba123';
 const COOKIE_SESION = 'sazon.sid';
+const derivarHash = promisify(scrypt);
+const OPCIONES_SCRYPT = { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
+const SAL_SIN_USUARIO = randomBytes(16);
 
 async function crearPanel(api) {
   const panel = express();
@@ -36,20 +39,25 @@ async function crearPanel(api) {
       cookie: { httpOnly: true, sameSite: 'strict', maxAge: 8 * 3600000 },
     }),
   );
-  panel.post('/sesion', express.json(), (req, res, next) => {
+  panel.post('/sesion', express.json(), async (req, res, next) => {
     const { usuario, clave } = req.body || {};
     if (typeof usuario !== 'string' || !usuario.trim() || typeof clave !== 'string' || !clave.trim()) {
       return res.status(400).json({ error: 'Completa el usuario y la contraseña.' });
     }
-    if (usuario.trim() !== USUARIO || clave !== CLAVE) {
+    const { rows: [cuenta] } = await pool.query(
+      'SELECT usuario, sal, contrasena_hash FROM usuario WHERE usuario = $1',
+      [usuario.trim()]
+    );
+    const hash = await derivarHash(clave, cuenta?.sal ?? SAL_SIN_USUARIO, 32, OPCIONES_SCRYPT);
+    if (!cuenta || !timingSafeEqual(hash, cuenta.contrasena_hash)) {
       return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' });
     }
     req.session.regenerate((error) => {
       if (error) return next(error);
-      req.session.usuario = USUARIO;
+      req.session.usuario = cuenta.usuario;
       req.session.save((errorGuardado) => {
         if (errorGuardado) return next(errorGuardado);
-        res.json({ data: USUARIO });
+        res.json({ data: cuenta.usuario });
       });
     });
   });

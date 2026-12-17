@@ -80,6 +80,8 @@ psql -U postgres -d restaurante_db -f database/seed.sql
 
 Los scripts solicitan los datos de conexión, crean la base de datos `restaurante_db`, ejecutan el esquema y opcionalmente insertan datos de ejemplo.
 
+El esquema también crea `public.usuario` con la cuenta de demostración `admin` y guarda el hash scrypt de su contraseña. Para actualizar una base existente, ejecuta `npm run db:setup` y responde **n** cuando el asistente pregunte por los datos de ejemplo. Consulta las [instrucciones de inicio de sesión](../instrucciones.md#inicio-de-sesión).
+
 ### 4. Base de datos de pruebas
 
 Para ejecutar las pruebas, crear una base de datos separada:

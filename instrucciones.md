@@ -22,7 +22,9 @@ Al abrir el restaurante por primera vez, usa estas credenciales de demostración
 - **Usuario** `admin`
 - **Contraseña** `prueba123`
 
-Pulsa **Entrar** para abrir el panel de Clientes. Usa **Salir** en la barra superior para cerrar la sesión. Las credenciales están definidas en el código del servidor y la sesión se guarda en memoria.
+Pulsa **Entrar** para abrir el panel de Clientes. Usa **Salir** en la barra superior para cerrar la sesión. El servidor busca la cuenta en `public.usuario` de PostgreSQL y comprueba el hash scrypt de la contraseña. La sesión se guarda en memoria.
+
+Si ya tenías una base instalada, ejecuta `npm run db:setup` desde `Proyecto_P1_Pruebas` para agregar la tabla y la cuenta inicial. Responde **n** cuando el asistente pregunte por los datos de ejemplo del restaurante. El esquema conserva los registros existentes y las credenciales de una cuenta `admin` ya creada.
 
 ## Si Git Bash no encuentra Node.js
 
@@ -74,13 +76,13 @@ Reemplaza `tu_contraseña` por la contraseña del usuario de PostgreSQL. El puer
 
 ### 3. Prepara la base de datos
 
-Si la base ya tiene las tablas del restaurante, pasa al paso 4. Para una instalación nueva, inicia el servicio de PostgreSQL y ejecuta el siguiente comando con un usuario que pueda crear bases de datos.
+Inicia el servicio de PostgreSQL y ejecuta el siguiente comando. Para una instalación nueva, usa un usuario que pueda crear bases de datos.
 
 ```bash
 npm run db:setup
 ```
 
-El asistente crea la base si hace falta y prepara las tablas. Cuando pregunte si deseas insertar datos de ejemplo, escribe **s** para probar el sistema con registros de muestra o **n** para empezar con las tablas vacías. Carga los ejemplos una sola vez para evitar duplicar platos.
+El asistente crea la base si hace falta, aplica el esquema y agrega la cuenta `admin` si falta. Cuando pregunte si deseas insertar datos de ejemplo, escribe **s** para cargar los registros de muestra del restaurante o **n** para omitirlos. Carga los ejemplos una sola vez para evitar duplicar platos.
 
 ### 4. Inicia el programa
 

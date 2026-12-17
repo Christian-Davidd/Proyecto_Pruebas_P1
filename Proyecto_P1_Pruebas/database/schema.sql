@@ -1,5 +1,20 @@
 -- Schema: restaurante_db
 
+CREATE TABLE IF NOT EXISTS usuario (
+  usuario VARCHAR(100) PRIMARY KEY,
+  sal BYTEA NOT NULL CHECK (octet_length(sal) = 16),
+  contrasena_hash BYTEA NOT NULL CHECK (octet_length(contrasena_hash) = 32)
+);
+
+-- Cuenta de demostración con un hash scrypt (N=32768, r=8, p=3).
+INSERT INTO usuario (usuario, sal, contrasena_hash)
+VALUES (
+  'admin',
+  decode('9f917ed8f51a5a88a430e14bdca5898c', 'hex'),
+  decode('a79defa64cf9a37a1cd26d30f32d389b0c4f453e2b828f1e769257a1676ce4ec', 'hex')
+)
+ON CONFLICT (usuario) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS cliente (
   id_cliente SERIAL PRIMARY KEY,
   nombre VARCHAR(100) NOT NULL,
