@@ -2,7 +2,9 @@ const { test, expect } = require('@playwright/test');
 const { CREDENCIALES, iniciarSesion, irASeccion, buscarEnTabla } = require('./helpers/auth');
 const { ejecutarLimpieza } = require('./helpers/db');
 
+// Pruebas E2E de interfaz sobre la pestaña Facturas (tabla public.factura y componente frontend/factura.js).
 test.describe('Tabla: factura', () => {
+  // Datos únicos por ejecución para aislar las facturas de prueba de los registros existentes.
   const sufijo = Date.now().toString().slice(-6);
   const cedulaCliente = `97${Date.now().toString().slice(-8)}`;
   const nombreCliente = `PWFactCliente${sufijo}`;
@@ -16,6 +18,10 @@ test.describe('Tabla: factura', () => {
   let idPlato2;
   let numeroFacturaCreada;
 
+  // Preparación de datos previos (no es un test de API):
+  // frontend/app.js y frontend/factura.js consultan /api/clientes, /api/metodos-pago y /api/platos
+  // desde PostgreSQL y bloquean la creación de facturas si no existen registros activos.
+  // Se siembran aquí con la API autenticada para que esta suite sea independiente del orden de ejecución.
   test.beforeAll(async ({ playwright }) => {
     const api = await playwright.request.newContext({
       baseURL: process.env.BASE_URL || 'http://localhost:3000',
@@ -59,11 +65,13 @@ test.describe('Tabla: factura', () => {
     await api.dispose();
   });
 
+  // Inicia sesión y abre la pestaña Facturas antes de cada test de interfaz.
   test.beforeEach(async ({ page }) => {
     await iniciarSesion(page);
     await irASeccion(page, 'Facturas');
   });
 
+  // Limpia en orden de claves foráneas (primero factura, luego cliente, método y platos auxiliares).
   test.afterAll(async () => {
     await ejecutarLimpieza(async (client) => {
       if (idCliente) {
@@ -80,6 +88,7 @@ test.describe('Tabla: factura', () => {
     });
   });
 
+  // Prueba en navegador: alta de factura con 2 líneas, cálculo en vivo de subtotal/IVA/total y modal Ver.
   test('debe crear una factura calculando subtotal, IVA y total y mostrar su detalle', async ({ page }) => {
     await page.getByRole('button', { name: 'Nueva factura' }).click();
     const modal = page.getByRole('dialog');
@@ -92,7 +101,7 @@ test.describe('Tabla: factura', () => {
     await lineas.nth(0).locator('select').selectOption(String(idPlato1));
     await lineas.nth(0).locator('input[type="number"]').fill('2');
 
-    // Segunda línea: 1 x $5.00 = $5.00 => Subtotal $25.00, IVA $3.75, Total $28.75
+    // Segunda línea: 1 x $5.00 = $5.00 => Subtotal $25.00, IVA $3.75 (15%), Total $28.75
     await modal.getByRole('button', { name: 'Añadir plato' }).click();
     await lineas.nth(1).locator('select').selectOption(String(idPlato2));
     await lineas.nth(1).locator('input[type="number"]').fill('1');
@@ -110,12 +119,13 @@ test.describe('Tabla: factura', () => {
     await expect(fila).toContainText('$28.75');
     await expect(fila).toContainText('EMITIDA');
 
+    // Captura el número generado automáticamente (FAC-...) para los siguientes pasos en la UI.
     const textoFila = await fila.locator('td').first().innerText();
     const coincidencia = textoFila.match(/FAC-[A-Z0-9-]+/);
     expect(coincidencia).not.toBeNull();
     numeroFacturaCreada = coincidencia[0];
 
-    // Ver detalle de la factura creada
+    // Abre el modal Ver y confirma los detalles guardados.
     await fila.getByRole('button', { name: 'Ver' }).click();
     await expect(modal).toContainText(numeroFacturaCreada);
     await expect(modal).toContainText(`2 × ${nombrePlato1}`);
@@ -124,6 +134,7 @@ test.describe('Tabla: factura', () => {
     await modal.locator('footer').getByRole('button', { name: 'Cerrar' }).click();
   });
 
+  // Prueba en navegador: edición de cantidades y recálculo de subtotal, IVA y total.
   test('debe editar los detalles de la factura y recalcular el total', async ({ page }) => {
     await buscarEnTabla(page, numeroFacturaCreada);
     const fila = page.locator('tbody tr', { hasText: numeroFacturaCreada });
@@ -146,6 +157,7 @@ test.describe('Tabla: factura', () => {
     await expect(fila).toContainText('$40.25');
   });
 
+  // Prueba en navegador: anulación de factura y bloqueo de botones de edición/anulación en la fila.
   test('debe anular la factura y ocultar los botones de edición y anulación', async ({ page }) => {
     await buscarEnTabla(page, numeroFacturaCreada);
     const fila = page.locator('tbody tr', { hasText: numeroFacturaCreada });

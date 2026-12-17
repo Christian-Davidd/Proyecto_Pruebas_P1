@@ -2,6 +2,8 @@ const path = require('node:path');
 const { Client } = require('pg');
 require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
 
+// Abre una conexión puntual a PostgreSQL para eliminar en afterAll solo los registros de prueba creados por Playwright,
+// evitando borrar los datos existentes del usuario o de seed.sql.
 async function ejecutarLimpieza(fn) {
   const client = new Client({
     host: process.env.DB_HOST,
