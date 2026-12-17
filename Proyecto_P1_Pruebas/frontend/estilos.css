@@ -509,3 +509,18 @@ form:has(.pendiente) footer .principal {
     width: 85px;
   }
 }
+
+.saltar-contenido {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+}
+
+.saltar-contenido:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 1000;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  color: #000;
+}
