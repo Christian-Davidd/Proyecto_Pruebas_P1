@@ -56,7 +56,10 @@ async function crearPanel(api) {
       if (error) return next(error);
       req.session.usuario = cuenta.usuario;
       req.session.save((errorGuardado) => {
-        if (errorGuardado) return next(errorGuardado);
+        if (errorGuardado) {
+          // Evita que express-session intente guardar la sesión al enviar el error.
+          return req.session.destroy(() => next(errorGuardado));
+        }
         res.json({ data: cuenta.usuario });
       });
     });

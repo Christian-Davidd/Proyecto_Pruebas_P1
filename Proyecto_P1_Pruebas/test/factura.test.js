@@ -358,6 +358,35 @@ describe('API de Facturas', () => {
 
   // ───────────────────────── PUT ─────────────────────────
   describe('PUT /api/facturas/:id', () => {
+    it('conserva precios y detalles cuando solo cambian el cliente y el método', async () => {
+      const antes = await request(app).get(`/api/facturas/${facturaId}`).expect(200);
+      const actualizada = await request(app).put(`/api/facturas/${facturaId}`)
+        .send({ id_cliente: clienteId, id_metodo_pago: metodoId }).expect(200);
+      expect(actualizada.body.data).toEqual(expect.objectContaining({
+        id_cliente: clienteId,
+        id_metodo_pago: metodoId,
+        detalles: antes.body.data.detalles,
+        subtotal: antes.body.data.subtotal,
+        iva: antes.body.data.iva,
+        total: antes.body.data.total
+      }));
+    });
+
+    it('rechaza un nuevo cliente, método o plato inactivo sin cambiar la factura', async () => {
+      const url = `/api/facturas/${facturaId}`;
+      const original = await request(app).get(url).expect(200);
+      await request(app).put(url).send({ id_cliente: clienteInactivoId }).expect(400, {
+        success: false, error: 'Cliente no encontrado o inactivo'
+      });
+      await request(app).put(url).send({ id_metodo_pago: metodoInactivoId }).expect(400, {
+        success: false, error: 'Método de pago no encontrado o inactivo'
+      });
+      await request(app).put(url).send({
+        detalles: [{ id_plato: platoNoDisponibleId, cantidad: 1 }]
+      }).expect(400, { success: false, error: `Plato ${platoNoDisponibleId} no encontrado o no disponible` });
+      await request(app).get(url).expect(200, original.body);
+    });
+
     it('debe actualizar una factura con nuevos detalles y recalcular', async () => {
       const res = await request(app)
         .put(`/api/facturas/${facturaId}`)

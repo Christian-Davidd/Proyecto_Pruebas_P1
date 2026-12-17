@@ -22,7 +22,19 @@ describe('Pruebas de Middlewares', () => {
         expect(res.body.error).toMatch(/no encontrada/i);
     });
 
-    // 2. Cubre el 100% de error.middleware.js
+    it('debe informar el error de un cuerpo JSON mal formado', async () => {
+        const res = await request(app).post('/api/clientes').type('json').send('{').expect(400);
+        expect(res.body.success).toBe(false);
+        expect(res.body.error).toMatch(/json|property|unexpected/i);
+    });
+
+    it('debe usar el mensaje por defecto cuando el error no tiene uno', () => {
+        const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+        manejarError({ statusCode: 400 }, {}, res, jest.fn());
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({ success: false, error: 'Error interno del servidor' });
+    });
+
     it('debe responder con status 500 y formato estándar ante un error', () => {
         const err = new Error('Error fatal simulado');
         const req = {};

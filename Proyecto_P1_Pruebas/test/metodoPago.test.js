@@ -103,6 +103,15 @@ describe('API de Métodos de Pago', () => {
 
   // ───────────────────────── PUT ─────────────────────────
   describe('PUT /api/metodos-pago/:id', () => {
+    it('permite editar solo la descripción y conserva el nombre', async () => {
+      const url = `/api/metodos-pago/${metodoId}`;
+      const original = await request(app).get(url).expect(200);
+      const res = await request(app).put(url).send({ descripcion: 'Descripción de prueba' }).expect(200);
+      expect(res.body.data).toEqual(expect.objectContaining({
+        nombre: original.body.data.nombre, descripcion: 'Descripción de prueba'
+      }));
+    });
+
     it('debe actualizar un método de pago', async () => {
       const res = await request(app)
         .put(`/api/metodos-pago/${metodoId}`)

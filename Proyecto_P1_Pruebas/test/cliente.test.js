@@ -165,6 +165,26 @@ describe('API de Clientes', () => {
 
   // ───────────────────────── PUT ─────────────────────────
   describe('PUT /api/clientes/:id', () => {
+    it('permite crear sin correo y actualizar con una cédula y correo disponibles', async () => {
+      const creado = await request(app).post('/api/clientes').send({
+        nombre: 'Ana', apellido: 'Loja', cedula: '3999999991'
+      }).expect(201);
+      expect(creado.body.data.correo).toBeNull();
+      const actualizado = await request(app).put(`/api/clientes/${creado.body.data.id_cliente}`)
+        .send({ cedula: '3999999992', correo: 'ana.loja@example.test' }).expect(200);
+      expect(actualizado.body.data).toEqual(expect.objectContaining({
+        cedula: '3999999992', correo: 'ana.loja@example.test'
+      }));
+    });
+
+    it('rechaza asignar el correo de otro cliente', async () => {
+      const creado = await request(app).post('/api/clientes').send({
+        nombre: 'Luis', apellido: 'Vega', cedula: '3999999993', correo: 'luis.vega@example.test'
+      }).expect(201);
+      await request(app).put(`/api/clientes/${clienteId}`).send({ correo: creado.body.data.correo })
+        .expect(409, { success: false, error: 'El correo ya está registrado' });
+    });
+
     it('debe actualizar un cliente', async () => {
       const res = await request(app)
         .put(`/api/clientes/${clienteId}`)
